@@ -1,0 +1,16 @@
+{
+  "name": "HK Mall 港匯精品百貨",
+  "short_name": "HK Mall",
+  "description": "支援銀行卡、PayMe、FPS 轉數快收款、自動發送電子收據與 AES-256 加密後台的香港購物網站",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#312e81",
+  "icons": [
+    {
+      "src": "./assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

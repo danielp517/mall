@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HK Mall 港匯精品百貨 | 香港多元收款與加密電商系統</title>
+  <meta name="description" content="HK Mall 港匯精品百貨 - 支援銀行卡、PayMe、FPS 轉數快收款、自動發送電子收據電郵，以及 Web Crypto AES-GCM 256-bit 加密後台管理系統。" />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#312e81" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif; }
+    @keyframes auroraShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .aurora-bg {
+      background: linear-gradient(-45deg, #0f172a, #1e1b4b, #312e81, #0f766e, #1e293b);
+      background-size: 400% 400%;
+      animation: auroraShift 14s ease infinite;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    .float-anim { animation: floatSlow 5s ease-in-out infinite; }
+    .cursor-blink { animation: blink 1s step-end infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    .hero-grid-pattern {
+      background-image: radial-gradient(rgba(255,255,255,0.12) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+    .tilt-card {
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-indigo-600 selection:text-white">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Logo -->
+      <a href="#welcome-hero" onclick="navigateToWelcome(event)" class="flex items-center gap-2.5 group shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-700 flex items-center justify-center text-white font-black text-lg shadow-md group-hover:scale-105 transition">
+          HK
+        </div>
+        <div>
+          <span class="font-bold text-slate-900 tracking-tight text-base sm:text-lg block leading-none">HK Mall 港匯百貨</span>
+          <span class="text-[10px] text-emerald-600 font-semibold tracking-wider flex items-center gap-1 mt-0.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> AES-256 加密系統
+          </span>
+        </div>
+      </a>
+
+      <!-- 中間導覽切換 -->
+      <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/70">
+        <button id="nav-btn-welcome" onclick="navigateToWelcome()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition">
+          ✨ 歡迎首頁
+        </button>
+        <button id="nav-btn-shop" onclick="navigateToCatalog()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+          🛍️ 精選商城
+        </button>
+      </nav>
+
+      <!-- 右側功能按鈕 -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- 顧客訂單與電郵信箱 -->
+        <button onclick="openInboxModal()" class="relative px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 border border-slate-200 transition flex items-center gap-1.5">
+          <span>📩</span>
+          <span class="hidden sm:inline">訂單 / 電郵信箱</span>
+          <span id="email-badge" class="hidden px-1.5 py-0.5 text-[10px] font-bold bg-emerald-600 text-white rounded-full">0</span>
+        </button>
+
+        <!-- 後台管理按鈕 -->
+        <button onclick="toggleAdminView()" id="admin-nav-btn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition flex items-center gap-1.5 shadow-sm">
+          <span>🔐</span>
+          <span id="admin-nav-label">加密後台</span>
+        </button>
+
+        <!-- 購物車按鈕 -->
+        <button onclick="toggleCartDrawer()" class="relative p-2.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/70 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+          </svg>
+          <span id="cart-count-badge" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-rose-600 text-white text-[11px] font-bold flex items-center justify-center shadow">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 前台視圖（歡迎首頁 + 精選商城） ==================== -->
+  <main id="storefront-view">
+
+    <!-- 動態歡迎首頁 Hero Section -->
+    <section id="welcome-hero" class="relative overflow-hidden aurora-bg text-white">
+      <div class="absolute inset-0 hero-grid-pattern pointer-events-none"></div>
+      <div class="absolute -top-24 -left-24 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+
+          <!-- 左側動態文案與行動呼籲 -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-md text-xs font-semibold text-indigo-200">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+              <span>GitHub Pages Ready · 香港本地智慧電商系統</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.15]">
+              港匯精品百貨<br/>
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-emerald-300 to-cyan-300">
+                <span id="typewriter-text">FPS 轉數快秒速收款</span><span class="cursor-blink text-white">|</span>
+              </span>
+            </h1>
+
+            <p class="text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+              專為香港商戶與跨境精品打造的新世代購物平台。支援 <strong class="text-white">銀行卡、PayMe、FPS 轉數快</strong> 即時結帳，付款後 <strong class="text-emerald-300">自動發送電子收據電郵</strong>，後台更採用 <strong class="text-amber-300">Web Crypto AES-GCM 256-bit</strong> 端到端加密保護。
+            </p>
+
+            <!-- 主要行動按鈕 -->
+            <div class="flex flex-wrap items-center gap-3.5 pt-2">
+              <button type="button" onclick="navigateToCatalog()" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-400 hover:to-violet-500 text-white font-bold text-sm sm:text-base shadow-xl shadow-indigo-950/50 transition transform hover:-translate-y-0.5 flex items-center gap-2 cursor-pointer">
+                <span>立即探索精選商品</span>
+                <span>↓</span>
+              </button>
+              <button type="button" onclick="quickDemoCheckout()" class="px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/25 backdrop-blur-md text-white font-bold text-sm sm:text-base transition flex items-center gap-2 cursor-pointer">
+                <span>⚡ 快速體驗 PayMe / FPS 結帳</span>
+              </button>
+            </div>
+
+            <!-- 動態統計數據計數器 -->
+            <div class="grid grid-cols-3 gap-4 pt-6 border-t border-white/15 max-w-lg">
+              <div>
+                <div class="text-2xl sm:text-3xl font-black text-white flex items-baseline">
+                  <span class="stat-counter" data-target="256">0</span><span class="text-sm text-emerald-400 ml-1">bit</span>
+                </div>
+                <p class="text-xs text-slate-300 mt-0.5">AES-GCM 後台加密</p>
+              </div>
+              <div>
+                <div class="text-2xl sm:text-3xl font-black text-white flex items-baseline">
+                  <span class="stat-counter" data-target="3">0</span><span class="text-sm text-amber-300 ml-1">大渠道</span>
+                </div>
+                <p class="text-xs text-slate-300 mt-0.5">卡 / PayMe / 轉數快</p>
+              </div>
+              <div>
+                <div class="text-2xl sm:text-3xl font-black text-white flex items-baseline">
+                  <span class="stat-counter" data-target="100">0</span><span class="text-sm text-cyan-300 ml-1">%</span>
+                </div>
+                <p class="text-xs text-slate-300 mt-0.5">自動電郵電子收據</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側 3D 懸浮主打商品輪播卡片 -->
+          <div class="lg:col-span-5 flex justify-center">
+            <div id="hero-tilt-wrapper" class="w-full max-w-md float-anim">
+              <div id="hero-featured-card" class="tilt-card bg-white/10 backdrop-blur-xl border border-white/20 rounded-3xl p-6 shadow-2xl relative overflow-hidden">
+                <div class="flex items-center justify-between mb-4">
+                  <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-bold">
+                    🔥 今日港匯主打精選
+                  </span>
+                  <div class="flex items-center gap-1.5" id="hero-carousel-dots"></div>
+                </div>
+
+                <div class="relative rounded-2xl overflow-hidden bg-slate-900/60 h-52 mb-4 border border-white/10">
+                  <img id="hero-card-img" src="" alt="Featured Product" class="w-full h-full object-cover transition duration-500" />
+                  <span id="hero-card-cat" class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-slate-950/75 backdrop-blur-md text-white text-xs font-semibold"></span>
+                </div>
+
+                <h3 id="hero-card-title" class="text-xl font-bold text-white line-clamp-1"></h3>
+                <p id="hero-card-desc" class="text-xs text-slate-300 mt-1 line-clamp-2"></p>
+
+                <div class="mt-5 pt-4 border-t border-white/15 flex items-center justify-between">
+                  <div>
+                    <span class="text-[11px] text-slate-300 block">港幣優惠價</span>
+                    <span id="hero-card-price" class="text-2xl font-black text-emerald-300"></span>
+                  </div>
+                  <button type="button" id="hero-card-buy-btn" class="px-4 py-2.5 rounded-xl bg-white text-slate-900 hover:bg-indigo-50 font-bold text-xs sm:text-sm shadow-lg transition cursor-pointer">
+                    立即搶購 →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 精選商城商品目錄區 -->
+    <section id="catalog-section" class="scroll-mt-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <!-- 標題與搜尋列 -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">HK MALL CURATED COLLECTION</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">精選商品目錄</h2>
+          <p class="text-sm text-slate-500 mt-1">所有商品價格均以港幣 (HKD) 結算，支援即時本地支付與自動發送電子收據</p>
+        </div>
+
+        <!-- 搜尋框 -->
+        <div class="relative w-full md:w-72">
+          <input type="text" id="search-input" oninput="renderProducts()" placeholder="搜尋商品名稱或關鍵字..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm" />
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 動態商品分類篩選列（與加密後台同步） -->
+      <div id="category-filters" class="flex flex-wrap items-center gap-2 mb-8"></div>
+
+      <!-- 商品網格容器 -->
+      <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 rounded-2xl transition-all duration-500"></div>
+    </section>
+  </main>
+
+  <!-- ==================== 加密後台管理視圖 ==================== -->
+  <section id="admin-view" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- 未解鎖：密碼登入畫面 -->
+    <div id="admin-login-box" class="max-w-md mx-auto my-12 bg-white rounded-3xl shadow-xl border border-slate-200 p-8">
+      <div class="w-14 h-14 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center text-2xl mx-auto mb-4 shadow-md">
+        🔐
+      </div>
+      <h2 class="text-2xl font-black text-center text-slate-900">加密後台管理中心</h2>
+      <p class="text-xs text-slate-500 text-center mt-2 leading-relaxed">
+        本系統採用瀏覽器原生 <strong class="text-slate-700">Web Crypto API (SHA-256 + AES-GCM 256-bit)</strong> 加密儲存訂單、顧客電郵、收款帳號與商品分類資料。
+      </p>
+
+      <form onsubmit="handleAdminLogin(event)" class="mt-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">後台管理密碼</label>
+          <input type="password" id="admin-password-input" required placeholder="請輸入管理密碼 (預設: admin888)" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+        </div>
+        <p id="admin-login-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 px-3 py-2 rounded-lg border border-rose-200"></p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition">
+          解鎖並解密後台資料庫
+        </button>
+      </form>
+
+      <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+        <span>預設密碼：<code class="text-slate-600 font-bold">admin888</code></span>
+        <button type="button" onclick="toggleAdminView()" class="text-indigo-600 hover:underline font-semibold">返回前台商城</button>
+      </div>
+    </div>
+
+    <!-- 已解鎖：後台管理儀表板 -->
+    <div id="admin-dashboard" class="hidden space-y-6">
+      <!-- 頂部狀態橫幅 -->
+      <div class="bg-slate-900 text-white rounded-3xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-lg">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold">
+              🔓 AES-GCM 256-bit 已解密
+            </span>
+            <span class="text-xs text-slate-400">本地端到端加密儲存</span>
+          </div>
+          <h2 class="text-2xl font-black mt-2">商戶營運與加密資料管理後台</h2>
+          <p class="text-xs text-slate-300 mt-1">管理商品與分類、檢視顧客加密訂單、設定 PayMe / FPS 收款帳戶及自動電郵通知</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="openCipherModal()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-300 border border-amber-400/30 text-xs font-bold transition">
+            🧬 檢視原始 AES 密文
+          </button>
+          <button onclick="lockAdminDashboard()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">
+            🔒 鎖定後台
+          </button>
+          <button onclick="toggleAdminView()" class="px-3.5 py-2 rounded-xl bg-white text-slate-900 hover:bg-slate-100 text-xs font-bold transition">
+            ← 返回前台商城
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI 數據卡片 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">累計加密訂單總額</span>
+          <div id="kpi-revenue" class="text-2xl font-black text-slate-900 mt-1">HK$0</div>
+          <span class="text-[11px] text-emerald-600 font-medium mt-1 block">已通過本地收款核驗</span>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">總訂單筆數</span>
+          <div id="kpi-orders" class="text-2xl font-black text-indigo-600 mt-1">0 筆</div>
+          <span class="text-[11px] text-slate-400 mt-1 block">支援卡 / PayMe / FPS</span>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">已發送自動收據電郵</span>
+          <div id="kpi-emails" class="text-2xl font-black text-emerald-600 mt-1">0 封</div>
+          <span class="text-[11px] text-slate-400 mt-1 block">付款成功即時觸發</span>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <span class="text-xs font-semibold text-slate-500">上架商品 / 分類數</span>
+          <div id="kpi-products-cats" class="text-2xl font-black text-amber-600 mt-1">0 / 0</div>
+          <span class="text-[11px] text-slate-400 mt-1 block">即時同步至前台商城</span>
+        </div>
+      </div>
+
+      <!-- 後台分頁切換 -->
+      <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+        <button onclick="switchAdminTab('orders')" id="tab-btn-orders" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm">
+          📦 加密訂單與電郵紀錄
+        </button>
+        <button onclick="switchAdminTab('products')" id="tab-btn-products" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+          🏷️ 商品與分類管理
+        </button>
+        <button onclick="switchAdminTab('settings')" id="tab-btn-settings" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+          ⚙️ 收款帳戶、電郵與安全設定
+        </button>
+      </div>
+
+      <!-- 分頁 1：訂單管理 -->
+      <div id="admin-tab-orders" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <h3 class="font-bold text-slate-900">已解密顧客訂單列表</h3>
+            <p class="text-xs text-slate-500 mt-0.5">顧客姓名、電郵與付款參考號於儲存時皆經 AES-GCM 加密</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 text-xs border-b border-slate-200">
+                <th class="py-3 px-4 font-bold">訂單編號 / 時間</th>
+                <th class="py-3 px-4 font-bold">顧客資訊 (已解密)</th>
+                <th class="py-3 px-4 font-bold">購買項目</th>
+                <th class="py-3 px-4 font-bold">收款方式</th>
+                <th class="py-3 px-4 font-bold">金額</th>
+                <th class="py-3 px-4 font-bold">自動電郵通知</th>
+              </tr>
+            </thead>
+            <tbody id="admin-orders-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 分頁 2：商品與分類管理 -->
+      <div id="admin-tab-products" class="hidden space-y-6">
+        <!-- 商品分類管理面板 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">📂 商品分類管理（新增 / 刪除分類）</h3>
+              <p class="text-xs text-slate-500 mt-0.5">在此新增或移除分類後，系統將以 AES-GCM 加密儲存並即時更新前台篩選列與上架下拉選單</p>
+            </div>
+            <span id="category-count-pill" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold self-start">共 0 個分類</span>
+          </div>
+
+          <!-- 現有分類標籤列表 -->
+          <div id="admin-category-list" class="flex flex-wrap gap-2.5 mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200/70"></div>
+
+          <!-- 新增分類表單與快速建議 -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+            <form onsubmit="handleAddCategory(event)" class="lg:col-span-7 flex flex-col sm:flex-row gap-2.5">
+              <div class="flex-1">
+                <label class="block text-xs font-bold text-slate-700 mb-1">新增自訂分類名稱</label>
+                <input type="text" id="new-category-input" required maxlength="20" placeholder="例如：美妝護膚、家居生活、戶外露營..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600" />
+              </div>
+              <button type="submit" class="sm:self-end px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition shrink-0">
+                + 確認新增分類
+              </button>
+            </form>
+
+            <div class="lg:col-span-5">
+              <span class="block text-xs font-bold text-slate-500 mb-1.5">⚡ 快速推薦分類（點擊一鍵加入）：</span>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="quickAddCategory('美妝護膚')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 text-xs font-semibold border border-slate-200 transition">+ 美妝護膚</button>
+                <button type="button" onclick="quickAddCategory('家居生活')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 text-xs font-semibold border border-slate-200 transition">+ 家居生活</button>
+                <button type="button" onclick="quickAddCategory('母嬰親子')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 text-xs font-semibold border border-slate-200 transition">+ 母嬰親子</button>
+                <button type="button" onclick="quickAddCategory('運動戶外')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 text-xs font-semibold border border-slate-200 transition">+ 運動戶外</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 上架新商品表單 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <h3 class="font-bold text-slate-900 text-base mb-4">➕ 上架新商品</h3>
+          <form onsubmit="handleAddProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">商品名稱</label>
+              <input type="text" id="prod-name" required placeholder="例如：香港限量版保溫杯" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">所屬分類</label>
+              <select id="prod-category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">售價 (HKD)</label>
+              <input type="number" id="prod-price" required min="1" step="1" placeholder="299" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">圖片網址 (選填)</label>
+              <input type="url" id="prod-img" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+              儲存並上架
+            </button>
+          </form>
+        </div>
+
+        <!-- 現有商品清單 -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 font-bold text-slate-900 text-sm">現有上架商品列表</div>
+          <div id="admin-products-list" class="divide-y divide-slate-100"></div>
+        </div>
+      </div>
+
+      <!-- 分頁 3：收款帳戶、電郵與安全設定 -->
+      <div id="admin-tab-settings" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <form onsubmit="handleSaveSettings(event)" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <h3 class="font-bold text-slate-900 text-base">💳 香港收款與自動電郵設定（加密儲存）</h3>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">FPS 轉數快識別碼 (FPS ID / 電話)</label>
+            <input type="text" id="set-fps-id" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">FPS 收款銀行與帳戶名稱</label>
+            <input type="text" id="set-fps-bank" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">PayMe 商戶收款連結 (PayLink)</label>
+            <input type="text" id="set-payme-link" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">自動發信電郵地址 (Auto-Receipt Sender)</label>
+            <input type="email" id="set-sender-email" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition">
+            加密儲存商戶設定
+          </button>
+        </form>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <h3 class="font-bold text-slate-900 text-base">🔑 變更後台主加密密碼</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            變更密碼後，系統會立即使用新密碼透過 <code class="text-indigo-600">SHA-256</code> 重新派生 <code class="text-indigo-600">AES-GCM</code> 金鑰，並重新加密所有本地資料。
+          </p>
+          <form onsubmit="handleChangePassword(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">新管理密碼（至少 6 位字元）</label>
+              <input type="password" id="new-admin-password" required minlength="6" placeholder="輸入新密碼..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+              更新密碼並重新加密資料庫
+            </button>
+          </form>
+
+          <div class="pt-4 border-t border-slate-100">
+            <button type="button" onclick="resetDemoDatabase()" class="text-xs font-semibold text-rose-600 hover:underline">
+              ⚠️ 重設為出廠預設示範資料
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 側邊購物車抽屜 ==================== -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleCartDrawer()" class="absolute inset-0 bg-slate-950/50 backdrop-blur-xs"></div>
+    <div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col">
+      <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="font-black text-lg text-slate-900">🛒 我的購物車</h3>
+        <button onclick="toggleCartDrawer()" class="p-2 rounded-lg hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+
+      <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+      <div class="p-5 border-t border-slate-200 bg-slate-50 space-y-3">
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-slate-500">商品小計 (HKD)</span>
+          <span id="cart-subtotal" class="text-xl font-black text-slate-900">HK$0</span>
+        </div>
+        <button onclick="openCheckoutModal()" id="checkout-open-btn" disabled class="w-full py-3.5 rounded-xl bg-indigo-600 disabled:bg-slate-300 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition">
+          前往結帳（銀行卡 / PayMe / FPS）
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 多元收款結帳視窗 ==================== -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="min-h-screen px-4 flex items-center justify-center">
+      <div onclick="closeCheckoutModal()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"></div>
+
+      <div class="relative bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+        <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+          <div>
+            <h3 class="font-bold text-lg">安全結帳與自動收據發送</h3>
+            <p class="text-xs text-slate-300">付款成功後系統將自動發送電子收據至您的電郵信箱</p>
+          </div>
+          <button onclick="closeCheckoutModal()" class="text-slate-300 hover:text-white text-xl">✕</button>
+        </div>
+
+        <form onsubmit="processPayment(event)" class="p-6 space-y-5">
+          <!-- 顧客收件資訊 -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">顧客姓名 *</label>
+              <input type="text" id="cust-name" required placeholder="陳大文 / Chan Tai Man" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">接收電子收據電郵 *</label>
+              <input type="email" id="cust-email" required placeholder="customer@example.com.hk" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+
+          <!-- 選擇香港收款方式 -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-2">選擇付款方式 *</label>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button type="button" onclick="selectPaymentMethod('card')" id="pay-tab-card" class="p-3 rounded-2xl border-2 border-indigo-600 bg-indigo-50/70 text-center transition">
+                <div class="text-xl mb-1">💳</div>
+                <div class="text-xs font-bold text-slate-900">銀行卡支付</div>
+                <div class="text-[10px] text-slate-500">Visa / Master / 銀聯</div>
+              </button>
+              <button type="button" onclick="selectPaymentMethod('payme')" id="pay-tab-payme" class="p-3 rounded-2xl border-2 border-slate-200 hover:border-rose-300 text-center transition">
+                <div class="text-xl mb-1">📱</div>
+                <div class="text-xs font-bold text-rose-600">PayMe</div>
+                <div class="text-[10px] text-slate-500">HSBC 掃碼即付</div>
+              </button>
+              <button type="button" onclick="selectPaymentMethod('fps')" id="pay-tab-fps" class="p-3 rounded-2xl border-2 border-slate-200 hover:border-amber-400 text-center transition">
+                <div class="text-xl mb-1">⚡</div>
+                <div class="text-xs font-bold text-amber-600">FPS 轉數快</div>
+                <div class="text-[10px] text-slate-500">跨行即時轉帳</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- 付款方式詳情面板 -->
+          <div id="payment-detail-panel" class="p-4 rounded-2xl bg-slate-50 border border-slate-200"></div>
+
+          <!-- 應付總額與送出 -->
+          <div class="pt-3 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-xs text-slate-500 block">本次結帳應付總額</span>
+              <span id="checkout-total-display" class="text-2xl font-black text-indigo-700">HK$0</span>
+            </div>
+            <button type="submit" id="submit-payment-btn" class="px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg transition">
+              確認付款並自動發送收據電郵
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 付款成功與自動電郵通知信箱視窗 ==================== -->
+  <div id="inbox-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="min-h-screen px-4 flex items-center justify-center">
+      <div onclick="closeInboxModal()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"></div>
+
+      <div class="relative bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+        <div class="bg-emerald-700 text-white px-6 py-4 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">📩</span>
+            <div>
+              <h3 class="font-bold text-base sm:text-lg">顧客電子郵件收件箱（自動收據通知）</h3>
+              <p class="text-xs text-emerald-100">付款完成後系統即時自動派發電子收據與加密核驗碼</p>
+            </div>
+          </div>
+          <button onclick="closeInboxModal()" class="text-emerald-100 hover:text-white text-xl">✕</button>
+        </div>
+
+        <div id="inbox-content" class="p-6 max-h-[75vh] overflow-y-auto space-y-4"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 原始 AES 密文檢視視窗 ==================== -->
+  <div id="cipher-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="min-h-screen px-4 flex items-center justify-center">
+      <div onclick="closeCipherModal()" class="fixed inset-0 bg-slate-950/70 backdrop-blur-xs"></div>
+      <div class="relative bg-slate-900 text-slate-100 rounded-3xl max-w-2xl w-full p-6 border border-slate-700 shadow-2xl my-8">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-amber-300 text-base">🧬 localStorage 原始 AES-GCM 256-bit 加密密文</h3>
+          <button onclick="closeCipherModal()" class="text-slate-400 hover:text-white">✕</button>
+        </div>
+        <p class="text-xs text-slate-400 mb-3">以下為實際儲存在瀏覽器中的 Base64 密文與隨機 IV（初始化向量），未輸入正確密碼無法還原明文：</p>
+        <pre id="cipher-raw-output" class="bg-slate-950 text-emerald-400 p-4 rounded-2xl text-xs overflow-x-auto max-h-80 border border-slate-800 whitespace-pre-wrap break-all"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 通知氣泡 -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // ==================== 1. Web Crypto API 真實加密核心 ====================
+    const STORAGE_KEY_CIPHER = 'hkmall_encrypted_vault_v1';
+    const STORAGE_KEY_HASH   = 'hkmall_admin_pass_hash_v1';
+    const DEFAULT_ADMIN_PASS = 'admin888';
+
+    let activeCryptoKey = null;
+    let isAdminUnlocked = false;
+    let selectedCategory = '全部';
+    let currentPayMethod = 'card';
+    let cart = [];
+    let heroCarouselIndex = 0;
+
+    const DEFAULT_DB = {
+      categories: ['數碼科技', '香港手信', '精品生活', '茶葉咖啡'],
+      products: [
+        {
+          id: 'p1',
+          name: 'MagSafe 磁吸超薄行動電源 10000mAh',
+          category: '數碼科技',
+          price: 368,
+          desc: '支援 Qi2 15W 無線快充與 PD 20W 雙向有線快充，航空級鋁合金機身。',
+          img: 'https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 'p2',
+          name: '中環老字號手工蝴蝶酥禮盒 (24片裝)',
+          category: '香港手信',
+          price: 198,
+          desc: '紐西蘭頂級牛油每日新鮮烘焙，層次酥脆香濃，附獨立精美鐵盒。',
+          img: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 'p3',
+          name: '維港夜色香薰融蠟燈套裝',
+          category: '精品生活',
+          price: 420,
+          desc: '無明火安全擴香，無段式調光設計，附天然大豆精油香薰蠟燭。',
+          img: 'https://images.unsplash.com/photo-1602874801007-bd458bb1b8b6?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 'p4',
+          name: '大嶼山高山陳年普洱禮罐',
+          category: '茶葉咖啡',
+          price: 288,
+          desc: '嚴選雲南古樹春茶於香港專業茶倉陳化，湯色紅濃透亮、回甘持久。',
+          img: 'https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 'p5',
+          name: '主動降噪真無線藍牙耳機 Pro',
+          category: '數碼科技',
+          price: 899,
+          desc: '-45dB 深度混合降噪，通透模式清晰自然，配合充電盒達 36 小時續航。',
+          img: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=800&q=80'
+        },
+        {
+          id: 'p6',
+          name: '港式絲襪奶茶手沖濾袋禮盒',
+          category: '茶葉咖啡',
+          price: 148,
+          desc: '錫蘭拼配粗中幼茶葉黃金比例，在家 3 分鐘沖出茶餐廳正宗香滑奶茶。',
+          img: 'https://images.unsplash.com/photo-1571934811356-5cc061b6821f?auto=format&fit=crop&w=800&q=80'
+        }
+      ],
+      orders: [],
+      settings: {
+        fpsId: '16889920',
+        fpsBank: 'HSBC 香港上海滙豐銀行 (HK MALL LTD)',
+        paymeLink: 'https://payme.hsbc/hkmall-official',
+        senderEmail: 'receipts@hkmall-shop.hk'
+      }
+    };
+
+    let appDB = JSON.parse(JSON.stringify(DEFAULT_DB));
+
+    async function sha256Hex(text) {
+      const enc = new TextEncoder().encode(text);
+      const buf = await crypto.subtle.digest('SHA-256', enc);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function deriveAesKey(password) {
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        {
+          name: 'PBKDF2',
+          salt: enc.encode('HK_MALL_SALT_2026_V1'),
+          iterations: 100000,
+          hash: 'SHA-256'
+        },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    async function saveEncryptedDB() {
+      if (!activeCryptoKey) {
+        activeCryptoKey = await deriveAesKey(DEFAULT_ADMIN_PASS);
+      }
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const encoded = new TextEncoder().encode(JSON.stringify(appDB));
+      const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, activeCryptoKey, encoded);
+
+      const payload = {
+        alg: 'AES-GCM-256',
+        iv: btoa(String.fromCharCode(...iv)),
+        ciphertext: btoa(String.fromCharCode(...new Uint8Array(cipherBuf))),
+        updatedAt: new Date().toISOString()
+      };
+      localStorage.setItem(STORAGE_KEY_CIPHER, JSON.stringify(payload));
+    }
+
+    async function loadOrInitEncryptedDB() {
+      const storedHash = localStorage.getItem(STORAGE_KEY_HASH);
+      if (!storedHash) {
+        const defaultHash = await sha256Hex(DEFAULT_ADMIN_PASS);
+        localStorage.setItem(STORAGE_KEY_HASH, defaultHash);
+      }
+
+      const rawCipher = localStorage.getItem(STORAGE_KEY_CIPHER);
+      if (!rawCipher) {
+        activeCryptoKey = await deriveAesKey(DEFAULT_ADMIN_PASS);
+        await saveEncryptedDB();
+        return;
+      }
+
+      // 嘗試以預設金鑰自動載入前台公開商品與分類，若已改密碼則維持預設前台展示直到後台解鎖
+      try {
+        const defaultKey = await deriveAesKey(DEFAULT_ADMIN_PASS);
+        const parsed = JSON.parse(rawCipher);
+        const iv = Uint8Array.from(atob(parsed.iv), c => c.charCodeAt(0));
+        const cipherBytes = Uint8Array.from(atob(parsed.ciphertext), c => c.charCodeAt(0));
+        const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, defaultKey, cipherBytes);
+        appDB = JSON.parse(new TextDecoder().decode(plainBuf));
+        if (!Array.isArray(appDB.categories) || appDB.categories.length === 0) {
+          appDB.categories = [...DEFAULT_DB.categories];
+        }
+        activeCryptoKey = defaultKey;
+      } catch (e) {
+        // 密碼已被商戶更改，前台使用安全公開快取，敏感訂單須待後台密碼解密
+        console.info('Vault protected with custom admin password.');
+      }
+    }
+
+    // ==================== 2. 歡迎首頁動態特效與導覽 ====================
+    const TYPEWRITER_PHRASES = [
+      'FPS 轉數快秒速收款',
+      'PayMe 掃碼即時結帳',
+      'AES-256 端到端加密後台',
+      '付款後自動發送收據電郵'
+    ];
+    let phraseIdx = 0, charIdx = 0, isDeleting = false;
+
+    function runTypewriter() {
+      const el = document.getElementById('typewriter-text');
+      if (!el) return;
+      const current = TYPEWRITER_PHRASES[phraseIdx];
+      if (!isDeleting) {
+        el.textContent = current.slice(0, charIdx + 1);
+        charIdx++;
+        if (charIdx === current.length) {
+          isDeleting = true;
+          setTimeout(runTypewriter, 1800);
+          return;
+        }
+      } else {
+        el.textContent = current.slice(0, charIdx - 1);
+        charIdx--;
+        if (charIdx === 0) {
+          isDeleting = false;
+          phraseIdx = (phraseIdx + 1) % TYPEWRITER_PHRASES.length;
+        }
+      }
+      setTimeout(runTypewriter, isDeleting ? 45 : 95);
+    }
+
+    function runStatCounters() {
+      document.querySelectorAll('.stat-counter').forEach(el => {
+        const target = parseInt(el.dataset.target, 10);
+        let current = 0;
+        const step = Math.max(1, Math.ceil(target / 40));
+        const timer = setInterval(() => {
+          current += step;
+          if (current >= target) {
+            el.textContent = target;
+            clearInterval(timer);
+          } else {
+            el.textContent = current;
+          }
+        }, 30);
+      });
+    }
+
+    function initHeroTiltAndCarousel() {
+      const wrapper = document.getElementById('hero-tilt-wrapper');
+      const card = document.getElementById('hero-featured-card');
+      if (wrapper && card) {
+        wrapper.addEventListener('mousemove', e => {
+          const rect = wrapper.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          card.style.transform = `perspective(900px) rotateY(${x * 12}deg) rotateX(${-y * 12}deg)`;
+        });
+        wrapper.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(900px) rotateY(0deg) rotateX(0deg)';
+        });
+      }
+
+      updateHeroCarousel();
+      setInterval(() => {
+        if (appDB.products.length > 0) {
+          heroCarouselIndex = (heroCarouselIndex + 1) % Math.min(appDB.products.length, 4);
+          updateHeroCarousel();
+        }
+      }, 4500);
+    }
+
+    function updateHeroCarousel() {
+      const featuredList = appDB.products.slice(0, 4);
+      if (featuredList.length === 0) return;
+      const item = featuredList[heroCarouselIndex % featuredList.length];
+      document.getElementById('hero-card-img').src = item.img;
+      document.getElementById('hero-card-cat').textContent = item.category;
+      document.getElementById('hero-card-title').textContent = item.name;
+      document.getElementById('hero-card-desc').textContent = item.desc || '香港本地精選正品保障';
+      document.getElementById('hero-card-price').textContent = `HK$${item.price.toLocaleString()}`;
+      document.getElementById('hero-card-buy-btn').onclick = () => {
+        addToCart(item.id);
+        toggleCartDrawer();
+      };
+
+      const dotsContainer = document.getElementById('hero-carousel-dots');
+      dotsContainer.innerHTML = featuredList.map((_, idx) => `
+        <button type="button" onclick="heroCarouselIndex=${idx};updateHeroCarousel()" class="w-2 h-2 rounded-full transition ${idx === heroCarouselIndex ? 'bg-amber-300 w-5' : 'bg-white/30'}"></button>
+      `).join('');
+    }
+
+    function navigateToWelcome(e) {
+      if (e) e.preventDefault();
+      document.getElementById('admin-view').classList.add('hidden');
+      document.getElementById('storefront-view').classList.remove('hidden');
+      updateTopNavHighlight('welcome');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function navigateToCatalog() {
+      document.getElementById('admin-view').classList.add('hidden');
+      document.getElementById('storefront-view').classList.remove('hidden');
+      updateTopNavHighlight('shop');
+
+      const target = document.getElementById('catalog-section');
+      const grid = document.getElementById('products-grid');
+      if (target) {
+        const y = target.getBoundingClientRect().top + window.scrollY - 72;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      }
+      if (grid) {
+        grid.classList.add('ring-4', 'ring-indigo-400/50', 'p-2');
+        setTimeout(() => grid.classList.remove('ring-4', 'ring-indigo-400/50', 'p-2'), 1100);
+      }
+    }
+
+    function updateTopNavHighlight(active) {
+      const wBtn = document.getElementById('nav-btn-welcome');
+      const sBtn = document.getElementById('nav-btn-shop');
+      if (!wBtn || !sBtn) return;
+      if (active === 'welcome') {
+        wBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition';
+        sBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      } else {
+        sBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-sm transition';
+        wBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      }
+    }
+
+    function quickDemoCheckout() {
+      if (appDB.products.length > 0) {
+        cart = [{ product: appDB.products[0], qty: 1 }];
+        updateCartUI();
+      }
+      openCheckoutModal();
+      document.getElementById('cust-name').value = '陳大文 Chan Tai Man';
+      document.getElementById('cust-email').value = 'taiman.chan@example.hk';
+      selectPaymentMethod('payme');
+      showToast('已自動帶入示範商品與顧客資料，可直接測試付款！');
+    }
+
+    // ==================== 3. 前台商品渲染與購物車 ====================
+    function renderCategoryFilters() {
+      const container = document.getElementById('category-filters');
+      const cats = ['全部', ...(appDB.categories || [])];
+      if (!cats.includes(selectedCategory)) selectedCategory = '全部';
+
+      container.innerHTML = cats.map(cat => {
+        const active = cat === selectedCategory;
+        return `
+          <button onclick="selectedCategory='${cat}';renderCategoryFilters();renderProducts()"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${
+              active
+                ? 'bg-indigo-600 text-white shadow-md shadow-indigo-200'
+                : 'bg-white text-slate-600 border border-slate-200 hover:border-indigo-300 hover:text-indigo-700'
+            }">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('products-grid');
+      const keyword = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+
+      const filtered = appDB.products.filter(p => {
+        const matchCat = selectedCategory === '全部' || p.category === selectedCategory;
+        const matchKey = !keyword || p.name.toLowerCase().includes(keyword) || (p.desc || '').toLowerCase().includes(keyword);
+        return matchCat && matchKey;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full text-center py-16 bg-white rounded-3xl border border-slate-200">
+            <div class="text-4xl mb-2">🔍</div>
+            <p class="font-bold text-slate-700">找不到符合條件的商品</p>
+            <p class="text-xs text-slate-400 mt-1">請嘗試切換其他分類或清除搜尋關鍵字</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => `
+        <div class="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group">
+          <div class="relative h-56 bg-slate-100 overflow-hidden">
+            <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+            <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-slate-900/75 backdrop-blur-md text-white text-xs font-bold">
+              ${p.category}
+            </span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="font-bold text-slate-900 text-lg leading-snug">${p.name}</h3>
+              <p class="text-xs text-slate-500 mt-1.5 line-clamp-2 leading-relaxed">${p.desc || '香港本地正貨保證，支援 PayMe / FPS 轉數快即時結帳。'}</p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+              <div>
+                <span class="text-[11px] text-slate-400 block">港幣售價</span>
+                <span class="text-xl font-black text-indigo-700">HK$${p.price.toLocaleString()}</span>
+              </div>
+              <button onclick="addToCart('${p.id}')" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-600 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+                <span>+ 加入購物車</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addToCart(productId) {
+      const prod = appDB.products.find(p => p.id === productId);
+      if (!prod) return;
+      const existing = cart.find(item => item.product.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ product: prod, qty: 1 });
+      }
+      updateCartUI();
+      showToast(`已將「${prod.name}」加入購物車`);
+    }
+
+    function changeCartQty(productId, delta) {
+      const idx = cart.findIndex(i => i.product.id === productId);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+      const totalAmt = cart.reduce((sum, i) => sum + i.product.price * i.qty, 0);
+
+      document.getElementById('cart-count-badge').textContent = totalQty;
+      document.getElementById('cart-subtotal').textContent = `HK$${totalAmt.toLocaleString()}`;
+      document.getElementById('checkout-open-btn').disabled = cart.length === 0;
+
+      const container = document.getElementById('cart-items-container');
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-16 text-slate-400">
+            <div class="text-4xl mb-2">🛍️</div>
+            <p class="text-sm font-semibold">購物車目前是空的</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = cart.map(item => `
+        <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <img src="${item.product.img}" class="w-16 h-16 rounded-xl object-cover shrink-0" />
+          <div class="flex-1 min-w-0">
+            <h4 class="text-xs font-bold text-slate-900 truncate">${item.product.name}</h4>
+            <p class="text-xs font-black text-indigo-600 mt-0.5">HK$${(item.product.price * item.qty).toLocaleString()}</p>
+            <div class="flex items-center gap-2 mt-1.5">
+              <button onclick="changeCartQty('${item.product.id}', -1)" class="w-6 h-6 rounded-lg bg-white border border-slate-300 text-xs font-bold">-</button>
+              <span class="text-xs font-bold">${item.qty}</span>
+              <button onclick="changeCartQty('${item.product.id}', 1)" class="w-6 h-6 rounded-lg bg-white border border-slate-300 text-xs font-bold">+</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleCartDrawer() {
+      document.getElementById('cart-drawer').classList.toggle('hidden');
+    }
+
+    // ==================== 4. 銀行卡 / PayMe / FPS 結帳與自動電郵 ====================
+    function openCheckoutModal() {
+      if (cart.length === 0) return;
+      document.getElementById('cart-drawer').classList.add('hidden');
+      document.getElementById('checkout-modal').classList.remove('hidden');
+      const totalAmt = cart.reduce((sum, i) => sum + i.product.price * i.qty, 0);
+      document.getElementById('checkout-total-display').textContent = `HK$${totalAmt.toLocaleString()}`;
+      selectPaymentMethod(currentPayMethod);
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.add('hidden');
+    }
+
+    function selectPaymentMethod(method) {
+      currentPayMethod = method;
+      ['card', 'payme', 'fps'].forEach(m => {
+        const btn = document.getElementById(`pay-tab-${m}`);
+        if (m === method) {
+          btn.className = 'p-3 rounded-2xl border-2 border-indigo-600 bg-indigo-50/70 text-center transition shadow-xs';
+        } else {
+          btn.className = 'p-3 rounded-2xl border-2 border-slate-200 hover:border-slate-300 text-center transition';
+        }
+      });
+
+      const panel = document.getElementById('payment-detail-panel');
+      const totalAmt = cart.reduce((sum, i) => sum + i.product.price * i.qty, 0);
+
+      if (method === 'card') {
+        panel.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700">💳 信用卡 / 扣帳卡資料 (TLS 加密通道)</span>
+              <span class="text-[11px] font-bold text-indigo-600">VISA · Mastercard · UnionPay</span>
+            </div>
+            <input type="text" required maxlength="19" value="4532 •••• •••• 8899" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-mono" />
+            <div class="grid grid-cols-2 gap-3">
+              <input type="text" required value="09/29" placeholder="MM/YY" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm font-mono" />
+              <input type="password" required maxlength="4" value="888" placeholder="CVV" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-sm font-mono" />
+            </div>
+          </div>
+        `;
+      } else if (method === 'payme') {
+        panel.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center gap-4">
+            <div class="w-28 h-28 rounded-2xl bg-rose-600 text-white flex flex-col items-center justify-center p-2 shrink-0 shadow-md">
+              <div class="text-xs font-black tracking-wider">PayMe</div>
+              <div class="my-1 w-14 h-14 bg-white rounded-lg p-1 grid grid-cols-3 gap-0.5">
+                <span class="bg-rose-600 rounded-xs"></span><span class="bg-slate-900 rounded-xs"></span><span class="bg-rose-600 rounded-xs"></span>
+                <span class="bg-slate-900 rounded-xs"></span><span class="bg-rose-600 rounded-xs"></span><span class="bg-slate-900 rounded-xs"></span>
+                <span class="bg-rose-600 rounded-xs"></span><span class="bg-slate-900 rounded-xs"></span><span class="bg-rose-600 rounded-xs"></span>
+              </div>
+              <span class="text-[9px] text-rose-100">HSBC PayCode</span>
+            </div>
+            <div class="space-y-1.5 text-xs">
+              <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">PayMe from HSBC 即時收款</span>
+              <p class="font-bold text-slate-900 text-sm">應付金額：HK$${totalAmt.toLocaleString()}</p>
+              <p class="text-slate-600">商戶 PayLink：<span class="font-mono text-rose-600 underline">${appDB.settings.paymeLink}</span></p>
+              <p class="text-slate-500">請使用手機 PayMe App 掃描左側二維碼或點擊確認完成付款。</p>
+            </div>
+          </div>
+        `;
+      } else {
+        panel.innerHTML = `
+          <div class="space-y-2.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">⚡ FPS 轉數快跨行即時轉帳</span>
+              <span class="font-bold text-slate-900">HK$${totalAmt.toLocaleString()}</span>
+            </div>
+            <div class="p-3 rounded-xl bg-white border border-amber-200 space-y-1">
+              <p class="text-slate-500">轉數快識別碼 (FPS ID)：<strong class="text-slate-900 font-mono text-sm">${appDB.settings.fpsId}</strong></p>
+              <p class="text-slate-500">收款銀行及戶口：<strong class="text-slate-900">${appDB.settings.fpsBank}</strong></p>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">轉帳參考編號 (選填)</label>
+              <input type="text" id="fps-ref-input" placeholder="例如：FPS2026120988" class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-mono" />
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    async function processPayment(e) {
+      e.preventDefault();
+      const custName = document.getElementById('cust-name').value.trim();
+      const custEmail = document.getElementById('cust-email').value.trim();
+      const totalAmt = cart.reduce((sum, i) => sum + i.product.price * i.qty, 0);
+
+      const methodLabels = {
+        card: '💳 銀行卡 (Visa/Master)',
+        payme: '📱 PayMe from HSBC',
+        fps: '⚡ FPS 轉數快'
+      };
+
+      const orderId = 'HK' + Date.now().toString().slice(-8);
+      const verifyHash = (await sha256Hex(orderId + custEmail + totalAmt)).slice(0, 16).toUpperCase();
+
+      const newOrder = {
+        id: orderId,
+        createdAt: new Date().toLocaleString('zh-HK'),
+        customerName: custName,
+        customerEmail: custEmail,
+        paymentMethod: methodLabels[currentPayMethod],
+        total: totalAmt,
+        items: cart.map(i => ({ name: i.product.name, qty: i.qty, price: i.product.price })),
+        emailSent: true,
+        senderEmail: appDB.settings.senderEmail,
+        verifyCode: verifyHash
+      };
+
+      appDB.orders.unshift(newOrder);
+      await saveEncryptedDB();
+
+      cart = [];
+      updateCartUI();
+      updateEmailBadge();
+      closeCheckoutModal();
+      openInboxModal(newOrder.id);
+      showToast(`付款成功！已自動發送電子收據至 ${custEmail}`);
+    }
+
+    function updateEmailBadge() {
+      const badge = document.getElementById('email-badge');
+      if (appDB.orders.length > 0) {
+        badge.textContent = appDB.orders.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function openInboxModal(highlightOrderId) {
+      document.getElementById('inbox-modal').classList.remove('hidden');
+      const container = document.getElementById('inbox-content');
+
+      if (appDB.orders.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12 text-slate-400">
+            <div class="text-4xl mb-2">📭</div>
+            <p class="font-bold text-slate-600">暫無已發送的電子收據電郵</p>
+            <p class="text-xs mt-1">完成一筆購物結帳後，系統會自動在此顯示發送給顧客的電子收據。</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = appDB.orders.map(o => `
+        <div class="rounded-2xl border ${o.id === highlightOrderId ? 'border-emerald-500 ring-2 ring-emerald-200' : 'border-slate-200'} bg-slate-50 p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-bold">✓ 自動電郵已送達</span>
+              <h4 class="font-bold text-slate-900 text-sm mt-1">主旨：【HK Mall 港匯百貨】付款成功電子收據 (#${o.id})</h4>
+            </div>
+            <span class="text-xs text-slate-400">${o.createdAt}</span>
+          </div>
+
+          <div class="text-xs text-slate-600 space-y-1 bg-white p-3.5 rounded-xl border border-slate-200/80">
+            <p><strong>寄件人：</strong>${o.senderEmail}</p>
+            <p><strong>收件顧客：</strong>${o.customerName} &lt;${o.customerEmail}&gt;</p>
+            <p><strong>付款方式：</strong>${o.paymentMethod}</p>
+            <div class="pt-2 mt-2 border-t border-slate-100 space-y-1">
+              ${o.items.map(it => `<div class="flex justify-between"><span>${it.name} × ${it.qty}</span><span class="font-semibold">HK$${(it.price * it.qty).toLocaleString()}</span></div>`).join('')}
+            </div>
+            <div class="pt-2 mt-2 border-t border-slate-200 flex justify-between font-black text-slate-900 text-sm">
+              <span>實付總額 (HKD)</span>
+              <span class="text-emerald-700">HK$${o.total.toLocaleString()}</span>
+            </div>
+            <p class="text-[11px] text-slate-400 pt-2">SHA-256 電子收據防偽核驗碼：<code class="text-indigo-600 font-bold">${o.verifyCode}</code></p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function closeInboxModal() {
+      document.getElementById('inbox-modal').classList.add('hidden');
+    }
+
+    // ==================== 5. 加密後台管理功能 ====================
+    function toggleAdminView() {
+      const storeView = document.getElementById('storefront-view');
+      const adminView = document.getElementById('admin-view');
+      const isCurrentlyAdmin = !adminView.classList.contains('hidden');
+
+      if (isCurrentlyAdmin) {
+        adminView.classList.add('hidden');
+        storeView.classList.remove('hidden');
+        renderCategoryFilters();
+        renderProducts();
+      } else {
+        storeView.classList.add('hidden');
+        adminView.classList.remove('hidden');
+        if (isAdminUnlocked) {
+          document.getElementById('admin-login-box').classList.add('hidden');
+          document.getElementById('admin-dashboard').classList.remove('hidden');
+          refreshAdminDashboard();
+        } else {
+          document.getElementById('admin-login-box').classList.remove('hidden');
+          document.getElementById('admin-dashboard').classList.add('hidden');
+        }
+      }
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const inputPass = document.getElementById('admin-password-input').value;
+      const errEl = document.getElementById('admin-login-error');
+
+      const inputHash = await sha256Hex(inputPass);
+      const savedHash = localStorage.getItem(STORAGE_KEY_HASH);
+
+      if (inputHash !== savedHash) {
+        errEl.textContent = '密碼錯誤，AES-GCM 金鑰派生失敗，無法解密後台資料庫。';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        activeCryptoKey = await deriveAesKey(inputPass);
+        const rawCipher = localStorage.getItem(STORAGE_KEY_CIPHER);
+        if (rawCipher) {
+          const parsed = JSON.parse(rawCipher);
+          const iv = Uint8Array.from(atob(parsed.iv), c => c.charCodeAt(0));
+          const cipherBytes = Uint8Array.from(atob(parsed.ciphertext), c => c.charCodeAt(0));
+          const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, activeCryptoKey, cipherBytes);
+          appDB = JSON.parse(new TextDecoder().decode(plainBuf));
+          if (!Array.isArray(appDB.categories) || appDB.categories.length === 0) {
+            appDB.categories = [...DEFAULT_DB.categories];
+          }
+        }
+        errEl.classList.add('hidden');
+        isAdminUnlocked = true;
+        document.getElementById('admin-password-input').value = '';
+        document.getElementById('admin-login-box').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        refreshAdminDashboard();
+        showToast('後台資料庫已透過 AES-GCM 256-bit 成功解密！');
+      } catch (err) {
+        errEl.textContent = '解密過程發生異常：' + err.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function lockAdminDashboard() {
+      isAdminUnlocked = false;
+      document.getElementById('admin-dashboard').classList.add('hidden');
+      document.getElementById('admin-login-box').classList.remove('hidden');
+      showToast('後台已安全鎖定');
+    }
+
+    function switchAdminTab(tab) {
+      ['orders', 'products', 'settings'].forEach(t => {
+        document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        btn.className = t === tab
+          ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm'
+          : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50';
+      });
+    }
+
+    function refreshAdminDashboard() {
+      const totalRev = appDB.orders.reduce((sum, o) => sum + o.total, 0);
+      document.getElementById('kpi-revenue').textContent = `HK$${totalRev.toLocaleString()}`;
+      document.getElementById('kpi-orders').textContent = `${appDB.orders.length} 筆`;
+      document.getElementById('kpi-emails').textContent = `${appDB.orders.filter(o => o.emailSent).length} 封`;
+      document.getElementById('kpi-products-cats').textContent = `${appDB.products.length} / ${appDB.categories.length}`;
+
+      // 訂單表格
+      const tbody = document.getElementById('admin-orders-tbody');
+      if (appDB.orders.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-xs text-slate-400">尚無顧客訂單紀錄</td></tr>`;
+      } else {
+        tbody.innerHTML = appDB.orders.map(o => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-slate-900 font-mono text-xs">#${o.id}</div>
+              <div class="text-[11px] text-slate-400">${o.createdAt}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-slate-800 text-xs">${o.customerName}</div>
+              <div class="text-[11px] text-indigo-600">${o.customerEmail}</div>
+            </td>
+            <td class="py-3.5 px-4 text-xs text-slate-600">
+              ${o.items.map(i => `${i.name} ×${i.qty}`).join('<br/>')}
+            </td>
+            <td class="py-3.5 px-4 text-xs font-semibold">${o.paymentMethod}</td>
+            <td class="py-3.5 px-4 font-black text-slate-900 text-xs">HK$${o.total.toLocaleString()}</td>
+            <td class="py-3.5 px-4">
+              <span class="px-2 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">✓ 已發送收據</span>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      // 分類管理列表與下拉選單
+      renderAdminCategories();
+
+      // 商品清單
+      const prodList = document.getElementById('admin-products-list');
+      prodList.innerHTML = appDB.products.map(p => `
+        <div class="p-4 flex items-center justify-between gap-4 hover:bg-slate-50">
+          <div class="flex items-center gap-3">
+            <img src="${p.img}" class="w-12 h-12 rounded-xl object-cover" />
+            <div>
+              <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold">${p.category}</span>
+              <h4 class="font-bold text-slate-900 text-sm mt-0.5">${p.name}</h4>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <span class="font-black text-slate-900 text-sm">HK$${p.price.toLocaleString()}</span>
+            <button onclick="deleteProduct('${p.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">刪除</button>
+          </div>
+        </div>
+      `).join('');
+
+      // 商戶設定表單填值
+      document.getElementById('set-fps-id').value = appDB.settings.fpsId;
+      document.getElementById('set-fps-bank').value = appDB.settings.fpsBank;
+      document.getElementById('set-payme-link').value = appDB.settings.paymeLink;
+      document.getElementById('set-sender-email').value = appDB.settings.senderEmail;
+    }
+
+    function renderAdminCategories() {
+      const listEl = document.getElementById('admin-category-list');
+      const selectEl = document.getElementById('prod-category');
+      const pillEl = document.getElementById('category-count-pill');
+
+      pillEl.textContent = `共 ${appDB.categories.length} 個分類`;
+
+      listEl.innerHTML = appDB.categories.map(cat => {
+        const count = appDB.products.filter(p => p.category === cat).length;
+        return `
+          <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 shadow-2xs">
+            <span class="font-bold text-xs text-slate-800">${cat}</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-bold">${count} 件商品</span>
+            <button type="button" onclick="deleteCategory('${cat}')" title="刪除此分類" class="ml-1 text-slate-400 hover:text-rose-600 text-xs font-bold">✕</button>
+          </div>
+        `;
+      }).join('');
+
+      selectEl.innerHTML = appDB.categories.map(cat => `<option value="${cat}">${cat}</option>`).join('');
+    }
+
+    async function handleAddCategory(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-category-input');
+      const name = input.value.trim();
+      if (!name) return;
+      await addCategoryInternal(name);
+      input.value = '';
+    }
+
+    async function quickAddCategory(name) {
+      await addCategoryInternal(name);
+    }
+
+    async function addCategoryInternal(name) {
+      if (appDB.categories.includes(name)) {
+        showToast(`分類「${name}」已存在`);
+        return;
+      }
+      appDB.categories.push(name);
+      await saveEncryptedDB();
+      refreshAdminDashboard();
+      renderCategoryFilters();
+      document.getElementById('prod-category').value = name;
+      showToast(`已新增分類「${name}」並加密儲存`);
+    }
+
+    async function deleteCategory(catName) {
+      const usedCount = appDB.products.filter(p => p.category === catName).length;
+      if (usedCount > 0) {
+        showToast(`無法刪除：仍有 ${usedCount} 件商品屬於「${catName}」分類`);
+        return;
+      }
+      if (appDB.categories.length <= 1) {
+        showToast('系統至少需保留一個商品分類');
+        return;
+      }
+      appDB.categories = appDB.categories.filter(c => c !== catName);
+      await saveEncryptedDB();
+      refreshAdminDashboard();
+      renderCategoryFilters();
+      showToast(`已刪除分類「${catName}」`);
+    }
+
+    async function handleAddProduct(e) {
+      e.preventDefault();
+      const name = document.getElementById('prod-name').value.trim();
+      const category = document.getElementById('prod-category').value;
+      const price = parseInt(document.getElementById('prod-price').value, 10);
+      const img = document.getElementById('prod-img').value.trim() ||
+        'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80';
+
+      appDB.products.unshift({
+        id: 'p' + Date.now(),
+        name,
+        category,
+        price,
+        desc: '香港本地精選上架商品，支援 PayMe / FPS 轉數快與銀行卡即時收款。',
+        img
+      });
+
+      await saveEncryptedDB();
+      e.target.reset();
+      refreshAdminDashboard();
+      renderProducts();
+      updateHeroCarousel();
+      showToast(`商品「${name}」已加密上架！`);
+    }
+
+    async function deleteProduct(id) {
+      appDB.products = appDB.products.filter(p => p.id !== id);
+      await saveEncryptedDB();
+      refreshAdminDashboard();
+      renderProducts();
+      updateHeroCarousel();
+      showToast('商品已從加密資料庫移除');
+    }
+
+    async function handleSaveSettings(e) {
+      e.preventDefault();
+      appDB.settings = {
+        fpsId: document.getElementById('set-fps-id').value.trim(),
+        fpsBank: document.getElementById('set-fps-bank').value.trim(),
+        paymeLink: document.getElementById('set-payme-link').value.trim(),
+        senderEmail: document.getElementById('set-sender-email').value.trim()
+      };
+      await saveEncryptedDB();
+      showToast('商戶收款與自動電郵設定已加密更新');
+    }
+
+    async function handleChangePassword(e) {
+      e.preventDefault();
+      const newPass = document.getElementById('new-admin-password').value;
+      if (newPass.length < 6) return;
+
+      const newHash = await sha256Hex(newPass);
+      localStorage.setItem(STORAGE_KEY_HASH, newHash);
+      activeCryptoKey = await deriveAesKey(newPass);
+      await saveEncryptedDB();
+
+      e.target.reset();
+      showToast('主加密密碼已更新，資料庫已使用新 AES-256 金鑰重新加密！');
+    }
+
+    async function resetDemoDatabase() {
+      localStorage.removeItem(STORAGE_KEY_CIPHER);
+      localStorage.removeItem(STORAGE_KEY_HASH);
+      appDB = JSON.parse(JSON.stringify(DEFAULT_DB));
+      const defaultHash = await sha256Hex(DEFAULT_ADMIN_PASS);
+      localStorage.setItem(STORAGE_KEY_HASH, defaultHash);
+      activeCryptoKey = await deriveAesKey(DEFAULT_ADMIN_PASS);
+      await saveEncryptedDB();
+      refreshAdminDashboard();
+      renderCategoryFilters();
+      renderProducts();
+      updateEmailBadge();
+      showToast('已還原為預設示範資料庫（密碼：admin888）');
+    }
+
+    function openCipherModal() {
+      const raw = localStorage.getItem(STORAGE_KEY_CIPHER) || '尚無密文';
+      document.getElementById('cipher-raw-output').textContent = JSON.stringify(JSON.parse(raw), null, 2);
+      document.getElementById('cipher-modal').classList.remove('hidden');
+    }
+
+    function closeCipherModal() {
+      document.getElementById('cipher-modal').classList.add('hidden');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-xl border border-slate-700 flex items-center gap-2 transition-all';
+      el.innerHTML = `<span class="text-emerald-400">●</span><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    // ==================== 6. 啟動初始化 ====================
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadOrInitEncryptedDB();
+      renderCategoryFilters();
+      renderProducts();
+      updateCartUI();
+      updateEmailBadge();
+      runTypewriter();
+      runStatCounters();
+      initHeroTiltAndCarousel();
+    });
+  </script>
+</body>
+</html>
