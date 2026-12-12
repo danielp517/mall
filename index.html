@@ -527,13 +527,31 @@
 
                 <div id="admin-category-tags" class="flex flex-wrap gap-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200"></div>
 
-                <div class="flex flex-col sm:flex-row gap-2.5">
-                    <input type="text" id="new-cat-name" placeholder="輸入新分類名稱 (例如：美妝護膚、家居生活)"
-                        onkeydown="if(event.key==='Enter'){event.preventDefault();handleAddCategory();}"
-                        class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-indigo-500 outline-none">
-                    <button type="button" onclick="handleAddCategory()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-colors whitespace-nowrap">
-                        <i class="fa-solid fa-folder-plus mr-1.5"></i>新增分類
-                    </button>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-center">
+                    <div class="lg:col-span-5">
+                        <input type="text" id="new-cat-name" placeholder="新分類名稱 (如：美妝護膚、家居生活)"
+                            onkeydown="if(event.key==='Enter'){event.preventDefault();handleAddCategory();}"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-indigo-500 outline-none">
+                    </div>
+                    <div class="lg:col-span-5 flex items-center gap-2">
+                        <span id="new-cat-icon-preview" class="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 flex items-center justify-center text-sm shrink-0" title="分類小圖即時預覽">
+                            <i class="fa-solid fa-tag"></i>
+                        </span>
+                        <input type="text" id="new-cat-icon" oninput="updateNewCategoryIconPreview(this.value)"
+                            onkeydown="if(event.key==='Enter'){event.preventDefault();handleAddCategory();}"
+                            placeholder="分類小圖：Emoji (💄)、fa-spa 或圖片網址 (選填)"
+                            class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-indigo-500 outline-none">
+                        <label class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs font-semibold cursor-pointer whitespace-nowrap inline-flex items-center gap-1.5 shrink-0" title="從本地上傳分類小圖">
+                            <i class="fa-regular fa-image text-indigo-600"></i>
+                            <span>上傳小圖</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="handleNewCategoryIconFileSelect(this)">
+                        </label>
+                    </div>
+                    <div class="lg:col-span-2">
+                        <button type="button" onclick="handleAddCategory()" class="w-full px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm transition-colors whitespace-nowrap">
+                            <i class="fa-solid fa-folder-plus mr-1.5"></i>新增分類
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -632,7 +650,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">自訂寄件人電郵地址 (Sender Email)</label>
-                        <input type="email" id="set-sender-email" oninput="const p=document.getElementById('set-sender-preview'); if(p) p.textContent=this.value.trim()||'no-reply@hkmall-secure.hk';" placeholder="例如：cs@yourstore.hk" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono">
+                        <input type="email" id="set-sender-email" oninput="const p=document.getElementById('set-sender-preview'); if(p) p.textContent=this.value.trim()||'cheung.wang19@gmail.com';" placeholder="例如：cs@yourstore.hk" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono">
                     </div>
                     <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-100 space-y-3">
                         <div class="text-xs font-bold text-indigo-900 flex items-center gap-1.5">
@@ -1027,7 +1045,14 @@
                     return JSON.stringify({
                         alg: "AES-GCM-256",
                         iv: Array.from(iv).map(b => b.toString(16).padStart(2, '0')).join(''),
-                        cipher: btoa(String.fromCharCode(...new Uint8Array(ciphertext)))
+                        cipher: (() => {
+                            const bytes = new Uint8Array(ciphertext);
+                            let bin = '';
+                            for (let i = 0; i < bytes.length; i += 0x8000) {
+                                bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+                            }
+                            return btoa(bin);
+                        })()
                     });
                 } catch (e) {
                     console.error("Encryption error:", e);
@@ -1074,13 +1099,14 @@
 
         const DEFAULT_DB = {
             categories: ["數碼電子", "生活精品", "潮流服飾"],
+            categoryIcons: { "數碼電子": "fa-laptop", "生活精品": "fa-gem", "潮流服飾": "fa-shirt" },
             settings: {
                 merchantName: "HK Mall 港匯精品百貨",
                 fpsId: "16889920",
                 fpsBank: "匯豐銀行 HSBC (004)",
                 paymeLink: "https://payme.hsbc/hkmall",
                 autoEmailEnabled: true,
-                senderEmail: "no-reply@hkmall-secure.hk",
+                senderEmail: "cheung.wang19@gmail.com",
                 emailjsPublicKey: "",
                 emailjsServiceId: "",
                 emailjsTemplateId: ""
@@ -1270,13 +1296,16 @@
             if (!Array.isArray(appDB.categories) || appDB.categories.length === 0) {
                 appDB.categories = ["數碼電子", "生活精品", "潮流服飾"];
             }
+            if (!appDB.categoryIcons || typeof appDB.categoryIcons !== "object") {
+                appDB.categoryIcons = { "數碼電子": "fa-laptop", "生活精品": "fa-gem", "潮流服飾": "fa-shirt" };
+            }
             appDB.settings = Object.assign({
                 merchantName: "HK Mall 港匯精品百貨",
                 fpsId: "16889920",
                 fpsBank: "匯豐銀行 HSBC (004)",
                 paymeLink: "https://payme.hsbc/hkmall",
                 autoEmailEnabled: true,
-                senderEmail: "no-reply@hkmall-secure.hk",
+                senderEmail: "cheung.wang19@gmail.com",
                 emailjsPublicKey: "",
                 emailjsServiceId: "",
                 emailjsTemplateId: ""
@@ -1365,8 +1394,9 @@
                             : `<div class="absolute inset-0 opacity-15 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px]"></div>
                                <i class="fa-solid ${p.icon || 'fa-box'} text-5xl text-white/90 group-hover:scale-110 transition-transform duration-300 drop-shadow-md"></i>`
                         }
-                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/50 backdrop-blur-xs text-white text-[11px] font-medium">
-                            ${p.category}
+                        <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/55 backdrop-blur-xs text-white text-[11px] font-medium">
+                            ${renderCategoryBadgeIcon(p.category, "w-4 h-4 text-[10px]")}
+                            <span>${p.category}</span>
                         </span>
                         <span class="absolute bottom-3 right-3 px-2 py-0.5 rounded bg-white/90 text-slate-800 text-[11px] font-semibold shadow-2xs">
                             庫存：${p.stock} 件
@@ -1768,9 +1798,16 @@
             const encryptedStr = localStorage.getItem(STORAGE_KEYS.ENCRYPTED_DB);
             if (encryptedStr) {
                 const decrypted = await CryptoEngine.decryptData(encryptedStr, activeMasterKey);
-                if (decrypted) {
+                if (decrypted && typeof decrypted === 'object') {
                     appDB = decrypted;
+                } else {
+                    appDB = JSON.parse(JSON.stringify(DEFAULT_DB));
+                    await saveEncryptedDB();
+                    showToast('偵測到舊加密資料無法解密，已自動重建預設加密資料庫', 'warning');
                 }
+            } else if (!appDB) {
+                appDB = JSON.parse(JSON.stringify(DEFAULT_DB));
+                await saveEncryptedDB();
             }
 
             isAdminAuthenticated = true;
@@ -1834,6 +1871,72 @@
             panel.classList.toggle('hidden');
         }
 
+        
+        function getCategoryIconValue(catName) {
+            if (appDB && appDB.categoryIcons && appDB.categoryIcons[catName]) {
+                return appDB.categoryIcons[catName];
+            }
+            const defaults = { "數碼電子": "fa-laptop", "生活精品": "fa-gem", "潮流服飾": "fa-shirt" };
+            return defaults[catName] || "fa-tag";
+        }
+
+        function renderCategoryBadgeIcon(catName, sizeClass = "w-5 h-5 text-xs") {
+            const val = getCategoryIconValue(catName);
+            if (!val) return `<i class="fa-solid fa-tag"></i>`;
+            if (val.startsWith("data:image/") || val.startsWith("http://") || val.startsWith("https://")) {
+                return `<span class="inline-flex items-center justify-center ${sizeClass} rounded-md overflow-hidden shrink-0 bg-white/90 border border-black/10"><img src="${val}" alt="${catName}" class="w-full h-full object-cover"></span>`;
+            }
+            if (val.startsWith("fa-")) {
+                return `<span class="inline-flex items-center justify-center ${sizeClass} rounded-md shrink-0"><i class="fa-solid ${val}"></i></span>`;
+            }
+            return `<span class="inline-flex items-center justify-center ${sizeClass} rounded-md shrink-0 leading-none">${val}</span>`;
+        }
+
+        async function handleEditCategoryIcon(catName) {
+            const currentVal = getCategoryIconValue(catName);
+            const nextVal = prompt(
+                `修改「${catName}」前面嘅小圖（可輸入 Emoji 如 📱、Font Awesome 圖示如 fa-mobile-screen-button，或圖片網址）：`,
+                currentVal
+            );
+            if (nextVal === null) return;
+            const trimmed = nextVal.trim();
+            if (!trimmed) {
+                showToast("小圖內容不可為空白", "warning");
+                return;
+            }
+            if (!appDB.categoryIcons || typeof appDB.categoryIcons !== "object") {
+                appDB.categoryIcons = {};
+            }
+            appDB.categoryIcons[catName] = trimmed;
+            await saveEncryptedDB();
+            renderAdminCategories();
+            renderStoreProducts();
+            renderHeroShowcaseCard(heroSlideIndex);
+            showToast(`已更新「${catName}」嘅分類小圖並加密儲存！`, "success");
+        }
+
+        async function handleCategoryIconFileUpload(inputEl, catName) {
+            const file = inputEl.files && inputEl.files[0];
+            if (!file) return;
+            try {
+                const dataUrl = await compressImageToDataURL(file, 160, 0.85);
+                if (!appDB.categoryIcons || typeof appDB.categoryIcons !== "object") {
+                    appDB.categoryIcons = {};
+                }
+                appDB.categoryIcons[catName] = dataUrl;
+                await saveEncryptedDB();
+                renderAdminCategories();
+                renderStoreProducts();
+                renderHeroShowcaseCard(heroSlideIndex);
+                showToast(`已為「${catName}」上傳並更新分類小圖！`, "success");
+            } catch (err) {
+                console.error(err);
+                showToast("分類小圖上傳失敗，請改用其他圖片", "error");
+            } finally {
+                inputEl.value = "";
+            }
+        }
+
         function getCategoriesList() {
             if (appDB && Array.isArray(appDB.categories) && appDB.categories.length > 0) {
                 return appDB.categories;
@@ -1857,9 +1960,11 @@
             const catBtns = cats.map(cat => {
                 const isAct = currentCategory === cat;
                 const safeCat = cat.replace(/'/g, "\'");
+                const iconHtml = renderCategoryBadgeIcon(cat, "w-4 h-4 text-xs");
                 return `
-                    <button type="button" onclick="filterCategory('${safeCat}')" data-cat="${cat}" class="cat-btn ${isAct ? 'active px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm transition-all whitespace-nowrap' : 'px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all whitespace-nowrap'}">
-                        ${cat}
+                    <button type="button" onclick="filterCategory('${safeCat}')" data-cat="${cat}" class="cat-btn ${isAct ? 'active inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm transition-all whitespace-nowrap' : 'inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 transition-all whitespace-nowrap'}">
+                        ${iconHtml}
+                        <span>${cat}</span>
                     </button>`;
             }).join('');
 
@@ -1887,8 +1992,16 @@
             tagsEl.innerHTML = cats.map(cat => {
                 const count = appDB.products.filter(p => p.category === cat).length;
                 const safeCat = cat.replace(/'/g, "\'");
+                const iconHtml = renderCategoryBadgeIcon(cat, "w-5 h-5 text-xs bg-indigo-50 text-indigo-700");
                 return `
                     <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-800 shadow-2xs">
+                        <button type="button" onclick="handleEditCategoryIcon('${safeCat}')" class="inline-flex items-center gap-1 hover:text-indigo-600 transition-colors" title="修改分類小圖（Emoji / 圖示 / 網址）">
+                            ${iconHtml}
+                        </button>
+                        <label class="text-slate-400 hover:text-emerald-600 cursor-pointer transition-colors" title="上傳本地小圖">
+                            <i class="fa-regular fa-image text-[11px]"></i>
+                            <input type="file" accept="image/*" class="hidden" onchange="handleCategoryIconFileUpload(this, '${safeCat}')">
+                        </label>
                         <span>${cat}</span>
                         <span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 font-mono text-[10px]">${count} 件</span>
                         <button type="button" onclick="handleRenameCategory('${safeCat}')" class="text-slate-400 hover:text-indigo-600 transition-colors" title="重新命名分類">
@@ -1912,6 +2025,10 @@
                 return;
             }
             appDB.categories = cats.map(c => c === oldName ? trimmed : c);
+            if (appDB.categoryIcons && appDB.categoryIcons[oldName]) {
+                appDB.categoryIcons[trimmed] = appDB.categoryIcons[oldName];
+                delete appDB.categoryIcons[oldName];
+            }
             appDB.products.forEach(p => {
                 if (p.category === oldName) p.category = trimmed;
             });
@@ -1921,8 +2038,45 @@
             showToast(`已將分類「${oldName}」修改為「${trimmed}」`, 'success');
         }
 
+        function updateNewCategoryIconPreview(val) {
+            const previewEl = document.getElementById('new-cat-icon-preview');
+            if (!previewEl) return;
+            const trimmed = (val || '').trim();
+            if (!trimmed) {
+                previewEl.innerHTML = `<i class="fa-solid fa-tag"></i>`;
+                return;
+            }
+            if (trimmed.startsWith('data:image/') || trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+                previewEl.innerHTML = `<img src="${trimmed}" alt="預覽" class="w-full h-full object-cover rounded-xl" onerror="this.parentElement.innerHTML='<i class=\'fa-solid fa-triangle-exclamation text-amber-600\'></i>'">`;
+                return;
+            }
+            if (trimmed.startsWith('fa-')) {
+                previewEl.innerHTML = `<i class="fa-solid ${trimmed}"></i>`;
+                return;
+            }
+            previewEl.innerHTML = `<span class="text-base leading-none">${trimmed}</span>`;
+        }
+
+        async function handleNewCategoryIconFileSelect(inputEl) {
+            const file = inputEl.files && inputEl.files[0];
+            if (!file) return;
+            try {
+                const dataUrl = await compressImageToDataURL(file, 160, 0.85);
+                const iconInput = document.getElementById('new-cat-icon');
+                if (iconInput) iconInput.value = dataUrl;
+                updateNewCategoryIconPreview(dataUrl);
+                showToast(`已載入分類小圖「${file.name}」`, 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('分類小圖讀取失敗，請改用其他圖片', 'error');
+            } finally {
+                inputEl.value = '';
+            }
+        }
+
         async function handleAddCategory() {
             const input = document.getElementById('new-cat-name');
+            const iconInput = document.getElementById('new-cat-icon');
             if (!input) return;
             const name = input.value.trim();
             if (!name) {
@@ -1934,14 +2088,21 @@
                 showToast(`分類「${name}」已存在`, 'warning');
                 return;
             }
+            const iconVal = iconInput ? iconInput.value.trim() : '';
             cats.push(name);
             appDB.categories = cats;
+            if (!appDB.categoryIcons || typeof appDB.categoryIcons !== 'object') {
+                appDB.categoryIcons = {};
+            }
+            appDB.categoryIcons[name] = iconVal || 'fa-tag';
             await saveEncryptedDB();
             input.value = '';
+            if (iconInput) iconInput.value = '';
+            updateNewCategoryIconPreview('');
             renderAdminCategories();
             const selectEl = document.getElementById('new-prod-cat');
             if (selectEl) selectEl.value = name;
-            showToast(`已新增分類「${name}」並加密儲存`, 'success');
+            showToast(`已新增分類「${name}」及分類小圖並加密儲存`, 'success');
         }
 
         async function handleDeleteCategory(catName) {
@@ -1956,6 +2117,9 @@
                 return;
             }
             appDB.categories = cats.filter(c => c !== catName);
+            if (appDB.categoryIcons && appDB.categoryIcons[catName]) {
+                delete appDB.categoryIcons[catName];
+            }
             await saveEncryptedDB();
             renderAdminCategories();
             showToast(`已刪除分類「${catName}」`, 'info');
@@ -2495,7 +2659,8 @@
             heroSlideIndex = (idx + featured.length) % featured.length;
             const item = featured[heroSlideIndex];
 
-            document.getElementById('hero-card-cat').textContent = item.category;
+            document.getElementById('hero-card-cat').innerHTML = `${renderCategoryBadgeIcon(item.category, "w-4 h-4 text-xs")}<span>${item.category}</span>`;
+            document.getElementById('hero-card-cat').className = "inline-flex items-center gap-1.5 text-xs font-mono text-indigo-300 bg-indigo-500/20 px-2.5 py-1 rounded-lg";
             document.getElementById('hero-card-title').textContent = item.name;
             document.getElementById('hero-card-desc').textContent = item.desc;
             document.getElementById('hero-card-price').textContent = `HK$${item.price.toLocaleString()}`;
